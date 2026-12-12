@@ -37,7 +37,7 @@ export function normalizeQuery(raw: unknown): string | null {
   return q.length >= MIN_QUERY_LENGTH ? q : null;
 }
 
-type Row = {
+export type Row = {
   id: number;
   name: string;
   condition: string | null;
@@ -59,7 +59,7 @@ type Row = {
  * Synonym matches are 5 points lower than name matches; general terms are 15 lower.
  * Matching is case- and diacritic-insensitive (unaccent + lower).
  */
-async function queryItems(q: string, minSimilarity: number, limit: number): Promise<Row[]> {
+export async function queryItems(q: string, minSimilarity: number, limit: number): Promise<Row[]> {
   return prisma.$queryRaw<Row[]>(Prisma.sql`
     WITH query AS (SELECT unaccent(lower(${q})) AS q),
     scored AS (

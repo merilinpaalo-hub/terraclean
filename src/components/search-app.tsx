@@ -11,7 +11,16 @@ import { cn } from "@/lib/utils";
 const PLACEHOLDER = "Kirjuta ese, nt munakoor, tetrapakk, patarei…";
 const NETWORK_ERROR = "Otsing ebaõnnestus. Kontrolli internetiühendust ja proovi uuesti.";
 
-type SearchResponse = { query: string; results: ResultGroup[]; similar: string[]; error?: string };
+type SearchResponse = {
+  query: string;
+  results: ResultGroup[];
+  similar: string[];
+  ai?: boolean;
+  notCovered?: boolean;
+  error?: string;
+};
+
+const GUIDE_URL = "https://www.kliimaministeerium.ee/jaatmete-liigiti-kogumine";
 
 export function SearchApp() {
   const [input, setInput] = useState("");
@@ -215,6 +224,13 @@ export function SearchApp() {
             <p className="text-base text-slate-700">
               Leitud {result.results.length} {result.results.length === 1 ? "tulemus" : "tulemust"} otsingule „{result.query}”
             </p>
+            {result.ai && (
+              <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-900">
+                {result.results.length > 1
+                  ? "TerraClean jagas eseme osadeks ja leidis igale osale vaste riikliku sorteerimisjuhendi tabelist."
+                  : "TerraClean leidis vaste riikliku sorteerimisjuhendi tabelist."}
+              </p>
+            )}
             {result.results.map((g) => (
               <ResultCard key={g.name} group={g} />
             ))}
@@ -226,10 +242,20 @@ export function SearchApp() {
 
         {result && result.results.length === 0 && (
           <div className="rounded-lg border border-slate-200 bg-white p-6 text-center shadow-soft">
-            <h2 className="text-xl font-bold">Midagi ei leidnud</h2>
-            <p className="mt-2 text-base text-slate-700">
-              Otsingule „{result.query}” ei leidnud me ühtegi vastet. Proovi kirjutada ese teisiti või vali kategooria.
-            </p>
+            <h2 className="text-xl font-bold">{result.ai && result.notCovered ? "Juhendis puudub" : "Midagi ei leidnud"}</h2>
+            {result.ai && result.notCovered ? (
+              <p className="mt-2 text-base text-slate-700">
+                Eset „{result.query}” riiklikus sorteerimisjuhendis ei ole. Vaata{" "}
+                <a href={GUIDE_URL} target="_blank" rel="noopener noreferrer" className="underline">
+                  riiklikku sorteerimisjuhendit
+                </a>{" "}
+                või küsi oma omavalitsuse keskkonnaspetsialistilt.
+              </p>
+            ) : (
+              <p className="mt-2 text-base text-slate-700">
+                Otsingule „{result.query}” ei leidnud me ühtegi vastet. Proovi kirjutada ese teisiti või vali kategooria.
+              </p>
+            )}
             {result.similar.length > 0 && (
               <div className="mt-4">
                 <p className="text-base font-medium">Kas mõtlesid midagi neist?</p>
